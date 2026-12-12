@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>The Brachistochrone — The Skipped Step</title>
+<link rel="stylesheet" href="katex/katex.min.css">
+<link rel="stylesheet" href="css/lecture.css">
+</head>
+<body>
+<div id="app">
+  <canvas id="viz" width="1920" height="1080"></canvas>
+
+  <!-- 板书栏 -->
+  <div id="board">
+    <div id="board-kicker"></div>
+    <div id="board-lines"></div>
+    <div id="board-note"></div>
+  </div>
+
+  <!-- 章节 HUD -->
+  <div id="hud">
+    <div id="hud-num"></div>
+    <div id="hud-title"></div>
+    <div id="hud-en"></div>
+  </div>
+
+  <!-- 系列标记 / 进度 -->
+  <div id="series-tag">
+    <div class="st-name">THE SKIPPED STEP</div>
+    <div class="st-ep">EP. 01 — THE BRACHISTOCHRONE</div>
+    <div id="prog"><div id="prog-fill"></div></div>
+  </div>
+
+  <!-- 双语字幕（英 / 中） -->
+  <div id="sub">
+    <div id="sub-en"></div>
+    <div id="sub-zh"></div>
+  </div>
+
+  <!-- 标题卡 -->
+  <div id="title-card">
+    <div class="tc-eyebrow">A FOCUSED DERIVATION</div>
+    <div id="tc-title">THE BRACHISTOCHRONE</div>
+    <div class="tc-rule"></div>
+    <div id="tc-sub" class="tc-sub">The fastest path between two points — and the step textbooks skip.</div>
+    <div class="tc-tag">BERNOULLI · 1696</div>
+  </div>
+
+  <!-- 结尾卡 -->
+  <div id="end-card">
+    <div class="ec-eyebrow">THE SKIPPED STEP · EP. 01</div>
+    <div class="ec-title">BELTRAMI IDENTITY</div>
+    <div id="ec-formula"></div>
+    <div class="ec-sub">Euler–Lagrange → Beltrami → cycloid → tautochrone.<br>One identity, two miracles.</div>
+    <div class="ec-tag">NEXT · WHEN A SYMMETRY BECOMES A CONSERVATION LAW</div>
+  </div>
+
+  <div id="vignette"></div>
+  <canvas id="grain" width="1920" height="1080"></canvas>
+</div>
+
+<script src="katex/katex.min.js"></script>
+<script src="data/brachistochrone.js"></script>
+<script src="js/episode.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>

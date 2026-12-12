@@ -1,0 +1,270 @@
+﻿/* ==================================================================
+   lecture.css — 讲习台（The Skipped Step）v1
+   纯函数渲染：本文件只定义静态外观，所有随时间变化的量由 JS 逐帧写入
+   ================================================================== */
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+html, body {
+  width: 100%; height: 100%;
+  background: #04060A;
+  overflow: hidden;
+  font-family: "Baskerville Old Face", Baskerville, "Garamond", Georgia, serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+#app { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; }
+
+/* 背景（比纯黑略暖，带一点冷调） */
+#app::before {
+  content: '';
+  position: absolute; inset: 0;
+  background:
+    radial-gradient(120% 90% at 46% 38%, #0B1220 0%, #06080D 58%, #030406 100%);
+}
+
+/* ---------------- 画布 ---------------- */
+#viz { position: absolute; inset: 0; z-index: 1; }
+
+/* ---------------- 板书栏 ---------------- */
+#board {
+  position: absolute;
+  left: 56px; top: 146px;
+  width: 716px; height: 706px;
+  padding: 38px 44px 30px 44px;
+  z-index: 2;
+  border-radius: 3px;
+  background:
+    linear-gradient(158deg, rgba(19,24,33,0.94) 0%, rgba(12,15,21,0.97) 55%, rgba(8,10,14,0.98) 100%);
+  border: 1px solid rgba(210,225,250,0.055);
+  box-shadow:
+    0 46px 90px rgba(0,0,0,0.66),
+    0 6px 18px rgba(0,0,0,0.5),
+    inset 0 1px 0 rgba(255,255,255,0.05),
+    inset 0 0 90px rgba(0,0,0,0.35);
+  transform: perspective(1900px) rotateY(1.1deg);
+  transform-origin: left center;
+  overflow: hidden;
+}
+.bpane { position: relative; }
+#board::before {
+  content: '';
+  position: absolute; inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(90deg, rgba(232,200,122,0.10) 0 1px, rgba(0,0,0,0) 1px) 36px 0 / 1px 100% no-repeat,
+    repeating-linear-gradient(to bottom,
+      rgba(190,208,238,0.035) 0px, rgba(190,208,238,0.035) 1px,
+      rgba(0,0,0,0) 1px, rgba(0,0,0,0) 58px);
+  opacity: 0.9;
+}
+#board::after {
+  content: '';
+  position: absolute; inset: 0;
+  pointer-events: none;
+  background: linear-gradient(105deg, rgba(255,255,255,0.022) 0%, rgba(255,255,255,0) 28%);
+}
+#board-kicker { display: none; }
+
+.bgroup { position: absolute; inset: 0; }
+.bkicker {
+  position: absolute; left: 44px; right: 44px; top: 34px;
+  font-family: Consolas, "Courier New", monospace;
+  font-size: 12.5px; letter-spacing: 3.2px;
+  color: rgba(200,212,232,0.42);
+}
+.bscroll {
+  position: absolute; left: 44px; right: 30px; top: 92px; bottom: 86px;
+  overflow: hidden;
+}
+.bpane { position: relative; }
+.bstep { margin-bottom: 24px; opacity: 0; will-change: opacity, transform; }
+.btext {
+  font-family: "Baskerville Old Face", Baskerville, Georgia, serif;
+  font-size: 22px; line-height: 1.42;
+  color: #E9E4D8;
+  letter-spacing: 0.2px;
+}
+.blabel {
+  font-family: Consolas, "Courier New", monospace;
+  font-size: 12px; letter-spacing: 2.2px;
+  color: rgba(190,204,226,0.38);
+  margin-bottom: 9px;
+}
+.bformula { color: #E9E4D8; line-height: 1.1; }
+.bformula .katex { color: #E9E4D8; font-size: 1em; }
+.bformula.result .katex { color: #E8C87A; }
+.bformula.result-on .katex {
+  color: #FFE7A8;
+  text-shadow: 0 0 26px rgba(232,200,122,0.55);
+}
+.bnote {
+  position: absolute; left: 44px; right: 44px; bottom: 30px;
+  font-style: italic;
+  font-size: 17.5px; line-height: 1.5;
+  color: rgba(150,210,190,0.82);
+  opacity: 0;
+}
+.bnote::before { content: '▸ '; color: #59F2C8; font-style: normal; }
+
+/* ---------------- HUD ---------------- */
+#hud {
+  position: absolute; left: 60px; top: 44px; z-index: 3;
+  opacity: 0; will-change: opacity;
+}
+#hud-num {
+  font-size: 22px; letter-spacing: 3px;
+  color: #E8C87A;
+  font-family: Baskerville, "Baskerville Old Face", Georgia, serif;
+}
+#hud-title {
+  margin-top: 8px;
+  font-size: 40px; letter-spacing: 1.5px;
+  color: #EFE9DC;
+}
+#hud-en {
+  margin-top: 9px;
+  font-family: Consolas, monospace;
+  font-size: 11.5px; letter-spacing: 3.4px;
+  color: rgba(200,212,232,0.42);
+}
+
+/* ---------------- 系列标记 ---------------- */
+#series-tag {
+  position: absolute; right: 60px; top: 48px; z-index: 3;
+  text-align: right;
+  opacity: 0;
+}
+#series-tag .st-name {
+  font-family: Consolas, monospace;
+  font-size: 12.5px; letter-spacing: 3.4px;
+  color: rgba(232,200,122,0.78);
+}
+#series-tag .st-ep {
+  margin-top: 7px;
+  font-family: Consolas, monospace;
+  font-size: 11px; letter-spacing: 2.4px;
+  color: rgba(200,212,232,0.34);
+}
+#prog {
+  margin-top: 12px; margin-left: auto;
+  width: 210px; height: 1px;
+  background: rgba(200,215,240,0.16);
+}
+#prog-fill { width: 0%; height: 1px; background: #E8C87A; box-shadow: 0 0 8px rgba(232,200,122,0.7); }
+
+/* ---------------- 双语字幕 ---------------- */
+#sub {
+  position: absolute; left: 50%; bottom: 34px;
+  transform: translateX(-50%);
+  z-index: 4;
+  max-width: 1700px;
+  text-align: center;
+  opacity: 0;
+}
+#sub-en {
+  font-family: "Baskerville Old Face", Baskerville, Georgia, serif;
+  font-size: 39px;
+  line-height: 1.34;
+  letter-spacing: 0.3px;
+  color: #F4EEE2;
+  text-shadow: 0 2px 22px rgba(0,0,0,0.92), 0 0 60px rgba(0,0,0,0.6);
+  white-space: nowrap;
+}
+#sub-zh {
+  margin-top: 7px;
+  font-family: "Noto Serif SC", "Source Han Serif SC", "Songti SC", SimSun, serif;
+  font-size: 27px;
+  line-height: 1.34;
+  letter-spacing: 1.2px;
+  color: rgba(226,232,242,0.62);
+  text-shadow: 0 2px 18px rgba(0,0,0,0.9);
+  white-space: nowrap;
+}
+#sub .accent { color: #E8C87A; }
+
+/* ---------------- 标题卡 ---------------- */
+#title-card {
+  position: absolute; left: 50%; top: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 4;
+  text-align: center;
+  opacity: 0;
+  width: 1400px;
+}
+#title-card .tc-eyebrow {
+  font-family: Consolas, monospace;
+  font-size: 13px; letter-spacing: 6px;
+  color: rgba(232,200,122,0.75);
+}
+#tc-title {
+  margin: 30px 0 22px 0;
+  font-size: 104px;
+  letter-spacing: 14px;
+  font-weight: 400;
+  color: #F3EBD9;
+  text-shadow:
+    0 0 46px rgba(232,200,122,0.28),
+    0 0 120px rgba(120,170,255,0.14),
+    0 4px 30px rgba(0,0,0,0.8);
+}
+#title-card .tc-rule {
+  width: 300px; height: 1px; margin: 0 auto 22px auto;
+  background: linear-gradient(90deg, transparent, rgba(232,200,122,0.75), transparent);
+}
+#title-card .tc-sub {
+  font-size: 26px;
+  font-style: italic;
+  color: rgba(220,226,238,0.62);
+  letter-spacing: 0.6px;
+}
+#title-card .tc-tag {
+  margin-top: 34px;
+  font-family: Consolas, monospace;
+  font-size: 11.5px; letter-spacing: 4px;
+  color: rgba(200,212,232,0.3);
+}
+
+/* ---------------- 结尾卡 ---------------- */
+#end-card {
+  position: absolute; left: 50%; top: 46%;
+  transform: translate(-50%, -50%);
+  z-index: 4; text-align: center; opacity: 0;
+  width: 1500px;
+}
+#end-card .ec-eyebrow {
+  font-family: Consolas, monospace;
+  font-size: 13px; letter-spacing: 6px;
+  color: rgba(232,200,122,0.7);
+}
+#end-card .ec-title {
+  margin: 22px 0 26px 0;
+  font-size: 76px; letter-spacing: 10px;
+  color: #F3EBD9;
+  text-shadow: 0 0 48px rgba(232,200,122,0.3), 0 4px 30px rgba(0,0,0,0.8);
+}
+#ec-formula { font-size: 46px; color: #E8C87A; }
+#ec-formula .katex { color: #E8C87A; text-shadow: 0 0 34px rgba(232,200,122,0.4); }
+#end-card .ec-sub {
+  margin-top: 26px;
+  font-size: 23px; font-style: italic;
+  color: rgba(220,226,238,0.58);
+}
+#end-card .ec-tag {
+  margin-top: 30px;
+  font-family: Consolas, monospace;
+  font-size: 11.5px; letter-spacing: 4px;
+  color: rgba(200,212,232,0.3);
+}
+
+/* ---------------- 后期 ---------------- */
+#vignette {
+  position: absolute; inset: 0; z-index: 5; pointer-events: none;
+  background: radial-gradient(ellipse 74% 62% at 50% 45%,
+              rgba(0,0,0,0) 32%, rgba(0,0,0,0.52) 74%, rgba(0,0,0,0.94) 100%);
+}
+#grain { position: absolute; inset: 0; z-index: 6; pointer-events: none;
+         opacity: 0.75; mix-blend-mode: screen; }
+
+
+
+
